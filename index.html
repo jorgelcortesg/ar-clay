@@ -1,33 +1,266 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>AR con QR</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realidad Aumentada con QR</title>
     <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            color: #333;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        .qr-section {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #qrcode {
+            margin: 20px auto;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            text-align: left;
+            background: #e6fffa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #38b2ac;
+        }
+        
+        .instructions h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            color: #4a5568;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .model-section {
+            flex: 2;
+            min-width: 300px;
+        }
+        
+        model-viewer {
+            width: 100%;
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .ar-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .ar-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .compatibility {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            model-viewer {
+                height: 300px;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Escanear QR para AR</h1>
-    
-    <!-- QR Code -->
-    <div id="qrcode"></div>
-    <p>Escanea con tu móvil</p>
-    
-    <!-- Modelo 3D -->
-    <model-viewer
-        src="zhang.glb"
-        ar
-        camera-controls
-        style="width: 100%; height: 400px;">
-        <button slot="ar-button">Ver en AR</button>
-    </model-viewer>
-    
+    <div class="container">
+        <h1>🚀 Realidad Aumentada 3D</h1>
+        <p class="subtitle">Escanea el código QR para ver el modelo en tu espacio</p>
+        
+        <div class="content">
+            <div class="qr-section">
+                <h2>📱 Escanea este QR</h2>
+                <div id="qrcode"></div>
+                <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                    Usa la cámara de tu móvil
+                </p>
+                
+                <div class="instructions">
+                    <h3>📋 Instrucciones:</h3>
+                    <ol>
+                        <li>Ábre la cámara de tu teléfono</li>
+                        <li>Escanea el código QR</li>
+                        <li>Permite el acceso a la cámara</li>
+                        <li>Toca el botón de AR</li>
+                        <li>¡Explora el modelo en tu espacio!</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="model-section">
+                <h2>👁️ Vista Previa 3D</h2>
+                <model-viewer
+                    id="model-viewer"
+                    src="zhang.glb" !-- REEMPLAZA CON TU ARCHIVO -->
+                    alt="Modelo 3D en Realidad Aumentada"
+                    ar
+                    ar-modes="webxr scene-viewer quick-look"
+                    environment-image="neutral"
+                    poster="poster.jpg"
+                    shadow-intensity="1"
+                    camera-controls
+                    auto-rotate
+                    touch-action="pan-y">
+                    
+                    <button class="ar-button" slot="ar-button">
+                        👁️ Ver en AR
+                    </button>
+                    
+                </model-viewer>
+                
+                <div class="compatibility">
+                    <span>✅ Compatible con:</span>
+                    <span>Android (Chrome)</span>
+                    <span>•</span>
+                    <span>iOS (Safari 12+)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Generar QR con la URL actual
-        const url = window.location.href;
-        QRCode.toCanvas(document.getElementById('qrcode'), url, {
-            width: 150,
-            height: 150
+        // Generar QR automáticamente con la URL actual
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener la URL completa de la página
+            const currentUrl = window.location.href;
+            
+            // Generar QR
+            QRCode.toCanvas(
+                document.getElementById('qrcode'),
+                currentUrl,
+                {
+                    width: 200,
+                    height: 200,
+                    color: {
+                        dark: '#000000',
+                        light: '#FFFFFF'
+                    },
+                    margin: 2
+                },
+                function(error) {
+                    if (error) {
+                        console.error(error);
+                        document.getElementById('qrcode').innerHTML = 
+                            '<p style="color: red;">Error generando QR</p>';
+                    }
+                }
+            );
+            
+            // Actualizar QR si la URL cambia (por ejemplo, al compartir)
+            window.addEventListener('hashchange', function() {
+                QRCode.toCanvas(
+                    document.getElementById('qrcode'),
+                    window.location.href,
+                    { width: 200, height: 200 }
+                );
+            });
         });
+        
+        // Manejar errores del modelo
+        const modelViewer = document.querySelector('model-viewer');
+        modelViewer.addEventListener('error', (event) => {
+            console.error('Error cargando modelo:', event.detail);
+            alert('Error al cargar el modelo. Verifica que el archivo .glb esté disponible.');
+        });
+        
+        // Mostrar mensaje si WebXR no está disponible
+        if (!('xr' in navigator)) {
+            document.querySelector('.compatibility').innerHTML += 
+                '<br><span style="color: #e53e3e;">⚠️ Tu navegador no soporta AR</span>';
+        }
     </script>
 </body>
 </html>

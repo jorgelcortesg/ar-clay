@@ -1,100 +1,103 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AR con QR - Solución Funcional</title>
-    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-    <!-- USAR ESTA LIBRERÍA QUE SÍ FUNCIONA -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <title>AR en Superficies con Marcadores</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+        .instructions {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
             text-align: center;
-            padding: 20px;
+            z-index: 10000;
+            font-family: Arial, sans-serif;
         }
-        #qrcode {
-            margin: 20px auto;
-            padding: 10px;
+        .qr-overlay {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
             background: white;
-            border: 2px solid #333;
-            display: inline-block;
-        }
-        model-viewer {
-            width: 100%;
-            height: 400px;
-            margin: 20px 0;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            z-index: 10000;
         }
     </style>
 </head>
 <body>
-    <h1>📱 Escanea para Realidad Aumentada</h1>
-    
-    <!-- Contenedor para el QR -->
-    <div id="qrcode-container">
-        <p>El QR se generará automáticamente...</p>
+    <!-- Instrucciones -->
+    <div class="instructions" id="instructions">
+        <strong>🎯 Buscando superficie...</strong><br>
+        Mueve la cámara lentamente sobre una mesa o piso
     </div>
     
-    <p><strong>URL:</strong> <span id="current-url"></span></p>
+    <!-- Escena AR -->
+    <a-scene 
+        vr-mode-ui="enabled: false"
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        renderer="logarithmicDepthBuffer: true;"
+        embedded>
+        
+        <!-- Marcador para superficie (sin marcador físico) -->
+        <a-nft 
+            type="nft"
+            url="https://raw.githubusercontent.com/AR-js-org/AR.js/master/aframe/examples/image-tracking/nft/trex/trex-image"
+            smooth="true"
+            smoothCount="10"
+            smoothTolerance=".01"
+            smoothThreshold="5">
+            
+            <!-- Tu modelo 3D -->
+            <a-entity
+                gltf-model="url(zhang.glb)"
+                scale="0.5 0.5 0.5"
+                position="0 0.5 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
+            </a-entity>
+            
+        </a-nft>
+        
+        <a-entity camera></a-entity>
+    </a-scene>
     
-    <!-- Modelo 3D -->
-    <model-viewer
-        src="zhang.glb" <!-- CAMBIA ESTO -->
-        ar
-        camera-controls
-        auto-rotate>
-        <button slot="ar-button">👁️ Ver en AR</button>
-    </model-viewer>
+    <!-- QR Overlay -->
+    <div class="qr-overlay" id="qr-overlay">
+        <div id="qrcode"></div>
+        <p style="font-size: 12px; margin: 5px 0 0 0;">Escanea para abrir</p>
+    </div>
+
+    <!-- Script para QR -->
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
     
     <script>
-        // Esperar a que cargue la página
-        document.addEventListener('DOMContentLoaded', function() {
-            // Obtener la URL actual
-            const currentUrl = window.location.href;
-            console.log("URL actual:", currentUrl);
-            
-            // Mostrar la URL en pantalla
-            document.getElementById('current-url').textContent = currentUrl;
-            
-            // LIMPIAR el contenedor primero
-            document.getElementById('qrcode-container').innerHTML = '';
-            
-            // Crear elemento para el QR
-            const qrContainer = document.getElementById('qrcode-container');
-            const qrTitle = document.createElement('h3');
-            qrTitle.textContent = 'Escanea este código QR:';
-            qrContainer.appendChild(qrTitle);
-            
-            // Crear div específico para el QR
-            const qrDiv = document.createElement('div');
-            qrDiv.id = 'qrcode';
-            qrContainer.appendChild(qrDiv);
-            
-            // Generar el QR con QRCode.js (la librería correcta)
-            try {
-                new QRCode(qrDiv, {
-                    text: currentUrl,
-                    width: 200,
-                    height: 200,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-                
-                console.log("QR generado exitosamente");
-                
-            } catch (error) {
-                console.error("Error generando QR:", error);
-                qrDiv.innerHTML = `
-                    <div style="color: red; padding: 20px; border: 2px dashed red;">
-                        <p>Error generando QR</p>
-                        <p>URL: ${currentUrl}</p>
-                        <p>Por favor, usa un generador externo:</p>
-                        <a href="https://www.qr-code-generator.com/" target="_blank">
-                            Generar QR online
-                        </a>
-                    </div>
-                `;
-            }
+        // Generar QR
+        new QRCode(document.getElementById("qrcode"), {
+            text: window.location.href,
+            width: 100,
+            height: 100
         });
+        
+        // Cambiar instrucciones basado en estado
+        let scene = document.querySelector('a-scene');
+        
+        scene.addEventListener('arjs-nft-loaded', function() {
+            document.getElementById('instructions').innerHTML = 
+                '<strong>✅ Superficie detectada!</strong><br>El modelo 3D aparecerá automáticamente';
+        });
+        
+        // Ocultar QR después de 10 segundos
+        setTimeout(() => {
+            document.getElementById('qr-overlay').style.opacity = '0.5';
+        }, 10000);
     </script>
 </body>
 </html>

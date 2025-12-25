@@ -1,103 +1,267 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AR en Superficies con Marcadores</title>
-    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
-    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <title>AR en Superficies</title>
+    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
     <style>
-        body {
-            margin: 0;
-            overflow: hidden;
+        * { margin: 0; padding: 0; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            margin-top: 20px;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
         .instructions {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 15px;
-            text-align: center;
-            z-index: 10000;
-            font-family: Arial, sans-serif;
-        }
-        .qr-overlay {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: white;
-            padding: 10px;
+            background: #e8f4ff;
+            padding: 20px;
             border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.3);
-            z-index: 10000;
+            margin: 20px 0;
+        }
+        .instructions h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        #ar-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s;
+        }
+        #ar-button:hover {
+            transform: scale(1.05);
+        }
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+        #qrcode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        model-viewer {
+            width: 100%;
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
         }
     </style>
 </head>
 <body>
-    <!-- Instrucciones -->
-    <div class="instructions" id="instructions">
-        <strong>🎯 Buscando superficie...</strong><br>
-        Mueve la cámara lentamente sobre una mesa o piso
-    </div>
+    <h1>🚀 AR en Superficies Reales</h1>
     
-    <!-- Escena AR -->
-    <a-scene 
-        vr-mode-ui="enabled: false"
-        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
-        renderer="logarithmicDepthBuffer: true;"
-        embedded>
+    <div class="container">
+        <div class="instructions">
+            <h3>📋 ¿Cómo funciona?</h3>
+            <ol>
+                <li>Escanea el código QR con tu móvil</li>
+                <li>Permite acceso a la cámara</li>
+                <li>Apunta la cámara a una superficie plana (mesa, piso, etc.)</li>
+                <li>El sistema detectará automáticamente la superficie</li>
+                <li>Toca en la pantalla para colocar el objeto 3D</li>
+                <li>¡Puedes moverlo y escalarlo con gestos!</li>
+            </ol>
+        </div>
         
-        <!-- Marcador para superficie (sin marcador físico) -->
-        <a-nft 
-            type="nft"
-            url="https://raw.githubusercontent.com/AR-js-org/AR.js/master/aframe/examples/image-tracking/nft/trex/trex-image"
-            smooth="true"
-            smoothCount="10"
-            smoothTolerance=".01"
-            smoothThreshold="5">
-            
-            <!-- Tu modelo 3D -->
-            <a-entity
-                gltf-model="url(zhang.glb)"
-                scale="0.5 0.5 0.5"
-                position="0 0.5 0"
-                animation="property: rotation; to: 0 360 0; loop: true; dur: 10000">
-            </a-entity>
-            
-        </a-nft>
+        <!-- QR Code Section -->
+        <div class="qr-section">
+            <h3>📱 Escanea para probar en tu móvil</h3>
+            <div id="qrcode"></div>
+            <p><strong>URL actual:</strong> <span id="current-url"></span></p>
+        </div>
         
-        <a-entity camera></a-entity>
-    </a-scene>
-    
-    <!-- QR Overlay -->
-    <div class="qr-overlay" id="qr-overlay">
-        <div id="qrcode"></div>
-        <p style="font-size: 12px; margin: 5px 0 0 0;">Escanea para abrir</p>
+        <!-- Vista previa en escritorio -->
+        <h3>👁️ Vista previa 3D</h3>
+        <model-viewer
+            id="model-viewer"
+            src="zhang.glb"
+            alt="Modelo 3D para AR"
+            ar
+            ar-modes="scene-viewer webxr quick-look"
+            environment-image="neutral"
+            poster="poster.jpg"
+            shadow-intensity="1"
+            exposure="1"
+            camera-controls
+            auto-rotate
+            touch-action="pan-y">
+            
+            <div slot="ar-button" style="text-align: center;">
+                <button id="ar-button">
+                    👁️ Ver en AR (en móvil)
+                </button>
+                <p style="color: #666; margin-top: 10px; font-size: 0.9em;">
+                    Este botón solo funciona en dispositivos móviles con AR
+                </p>
+            </div>
+            
+        </model-viewer>
+        
+        <!-- Información de compatibilidad -->
+        <div style="background: #f0f7ff; padding: 15px; border-radius: 10px; margin-top: 20px;">
+            <h4>📱 Compatibilidad:</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>✅ <strong>Android:</strong> Chrome 81+ (mejor experiencia)</li>
+                <li>✅ <strong>iOS:</strong> Safari 12+ (iOS 12 o superior)</li>
+                <li>✅ <strong>Detección de:</strong> Mesas, pisos, paredes, superficies planas</li>
+                <li>⚠️ <strong>Necesita:</strong> Cámara trasera y buena iluminación</li>
+            </ul>
+        </div>
     </div>
 
-    <!-- Script para QR -->
+    <!-- Librería QR mejorada -->
     <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
     
     <script>
-        // Generar QR
-        new QRCode(document.getElementById("qrcode"), {
-            text: window.location.href,
-            width: 100,
-            height: 100
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar URL actual
+            const currentUrl = window.location.href;
+            document.getElementById('current-url').textContent = currentUrl;
+            
+            // Generar QR
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            new QRCode(qrContainer, {
+                text: currentUrl,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Configurar el model-viewer para AR mejorado
+            const modelViewer = document.querySelector('model-viewer');
+            
+            // Personalizar comportamiento AR
+            modelViewer.addEventListener('load', () => {
+                console.log('Modelo 3D cargado');
+                
+                // Configurar para detección de planos
+                modelViewer.addEventListener('ar-status', (event) => {
+                    console.log('AR Status:', event.detail.status);
+                    
+                    if (event.detail.status === 'session-started') {
+                        console.log('Sesión AR iniciada - Busca una superficie plana');
+                        
+                        // Mostrar instrucciones en tiempo real
+                        const instructions = document.createElement('div');
+                        instructions.style.cssText = `
+                            position: fixed;
+                            top: 20px;
+                            left: 0;
+                            right: 0;
+                            background: rgba(0,0,0,0.8);
+                            color: white;
+                            padding: 15px;
+                            text-align: center;
+                            z-index: 10000;
+                            font-size: 16px;
+                        `;
+                        instructions.innerHTML = `
+                            <strong>🔍 Buscando superficie...</strong><br>
+                            Apunta a una mesa, piso o superficie plana
+                        `;
+                        document.body.appendChild(instructions);
+                        
+                        // Remover después de 5 segundos
+                        setTimeout(() => instructions.remove(), 5000);
+                    }
+                });
+            });
+            
+            // Manejar errores
+            modelViewer.addEventListener('error', (event) => {
+                console.error('Error:', event.detail);
+                alert('Error al cargar el modelo. Verifica que el archivo .glb exista.');
+            });
+            
+            // Detectar si está en móvil
+            function isMobile() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            }
+            
+            // Mostrar advertencia si no es móvil
+            if (!isMobile()) {
+                const arButton = document.getElementById('ar-button');
+                arButton.innerHTML = '📱 Usa un móvil para AR';
+                arButton.style.background = '#ccc';
+                arButton.disabled = true;
+                
+                // Agregar QR más prominente
+                document.querySelector('.qr-section').style.backgroundColor = '#fff9e6';
+                document.querySelector('.qr-section').style.border = '2px solid #ffcc00';
+                document.querySelector('.qr-section').style.padding = '20px';
+            }
         });
         
-        // Cambiar instrucciones basado en estado
-        let scene = document.querySelector('a-scene');
-        
-        scene.addEventListener('arjs-nft-loaded', function() {
-            document.getElementById('instructions').innerHTML = 
-                '<strong>✅ Superficie detectada!</strong><br>El modelo 3D aparecerá automáticamente';
-        });
-        
-        // Ocultar QR después de 10 segundos
-        setTimeout(() => {
-            document.getElementById('qr-overlay').style.opacity = '0.5';
-        }, 10000);
+        // Función para compartir
+        function shareAR() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Mira este modelo en AR',
+                    text: 'Escanea para ver en realidad aumentada',
+                    url: window.location.href
+                });
+            } else {
+                // Copiar al portapapeles
+                navigator.clipboard.writeText(window.location.href);
+                alert('URL copiada al portapapeles');
+            }
+        }
     </script>
+    
+    <!-- Botón de compartir -->
+    <button onclick="shareAR()" style="
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #4285f4;
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 25px;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+        z-index: 1000;
+    ">
+        📤 Compartir AR
+    </button>
 </body>
 </html>
